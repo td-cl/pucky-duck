@@ -2,7 +2,7 @@
 
 ## Summary
 
-Pucky Duck tracks NHL player and team stats through the season and generates two fun facts for every NHL game. The first fact comes out before the game and the second after it. Each fact is written in a stats-broadcaster voice and reads as a ready-to-post social media caption.
+Pucky Duck tracks NHL player and team stats through the season and generates two fun facts for every NHL game. The first fact comes out before the game and the second after it. Each fact is written in a stats-broadcaster voice and reads as a ready-to-post social media caption. The bar for every fact: fun enough to share, provably accurate, and readable in a few seconds.
 
 - **Product:** a dashboard showing the day's games. Clicking a game shows both teams' records and that game's fun facts. A trend tracker shows each player's season pace for goals, assists and points. The app will be hosted publicly, with optional Google sign-in.
 - **Team focus:** each user marks their own favourite team (default: Ottawa Senators). It gets its own dashboard panel with one extra fact, on top of the two facts per game.
@@ -22,7 +22,7 @@ The app is called Pucky Duck. Its logo is an original cartoon duck that wears a 
 
 ## Problem
 
-Stat sites show the numbers but not the story, so fans and social media posters research trivia by hand. This app produces game-day facts that are digestable and traceable to the games behind them.
+Stat sites show the numbers but not the story, so fans and social media posters research trivia by hand. That's slow and easy to get wrong. AI-written sports trivia often states "facts" that aren't true. This app produces game-day facts that are ready to post and traceable to the games behind them.
 
 ## Goals and success metrics
 
@@ -31,7 +31,7 @@ Stat sites show the numbers but not the story, so fans and social media posters 
 | Every game covered | Games with a pregame fact published before puck drop | 100% |
 | Fast postgame facts | Time from final horn to published postgame fact | 45 minutes or less |
 | Accurate facts | Published facts later found to be wrong | 0; every fact links to its `game_id`s |
-| Posts people use | Copy-button clicks per fact | Set a baseline in the first month |
+| Posts people use | Copy-button clicks per fact, plus the owner's thumbs-up/down rating | Set a baseline in the first month |
 | Free to run | Monthly hosting cost | $0 |
 
 ## Non-goals
@@ -110,6 +110,10 @@ Every game gets two core facts, plus a goalie update when the starter is confirm
 5. **Ranking:** candidate facts are scored by rarity, recency and group size. The top-scoring candidate is chosen, and the same player can't appear in both facts for one game.
 6. **Favourite team boost:** when the favourite team plays, its players get a ranking boost. At least one of that game's two facts features a player from that team.
 7. **Fallback:** if no candidate clears the threshold, use the best team-level fact, such as a record or a head-to-head streak. A game never ends up with zero facts.
+8. **Variety:** feature the same player at most two games in a row, and don't use the same fact category in a team's back-to-back games.
+9. **Boring filter:** drop facts whose group is too broad to be notable (e.g. "one of 200 players with 10 points"), or whose milestone is routine for that player.
+10. **Minimum samples:** season long trend facts need at least 6 games played, and head-to-head facts need at least 3 games against that opponent. Small samples make shaky claims.
+11. **Definitions:** nationality means birth country, so facts say "Canadian-born", not "Canadian". Regular-season and playoff stats are counted separately. In v1, with no all-time data, no fact may say "first ever" or "record".
 
 **Favourite team fact:** the dashboard shows one extra fact a day about the favourite team.
 
@@ -177,6 +181,13 @@ No fact gets published unless it's computed in code and backed by stored evidenc
 - **LLM rewrite:** the LLM gets only the fact record and the template sentence, and returns a broadcaster-style social post (about 280 characters max).
 - **Validation:** check every number and name in the LLM's output against the fact record. If anything was added or changed, discard the rewrite and publish the template sentence.
 - **Audit:** the dashboard's "source" link opens the fact record and its game IDs.
+
+**Writing rules (so facts read in a few seconds):**
+
+- Lead with the player's name and the one number that matters.
+- One fact per post, with one piece of context that makes it impressive: "first this season", "most since October", "longest active streak".
+- Write stats as words ("goals", not "G"), numbers as digits, and no hedging.
+- Templates follow the same rules, so the fallback sentence reads well too.
 
 ## Non-functional requirements
 
